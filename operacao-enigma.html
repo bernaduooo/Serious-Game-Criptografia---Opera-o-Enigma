@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operação Enigma — Defesa Aérea 1941</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: #d7e8d5;
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      background-color: #070b08;
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(28, 56, 37, 0.25) 0%, rgba(5, 8, 6, 0.92) 78%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+        linear-gradient(rgba(121, 242, 152, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(121, 242, 152, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 180px 180px, 32px 32px, 32px 32px;
+      background-attachment: fixed;
+    }
+
+    .enigma-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    /* Textura metálica com rebites nos painéis principais */
+    .topbar,
+    .panel {
+      position: relative;
+      border: 1px solid #355740;
+      border-radius: 6px;
+      background-color: #101913;
+      background-image:
+        radial-gradient(circle at 10px 10px, #4b6e56 0 2px, #19291e 2.5px 4px, transparent 4.5px),
+        radial-gradient(circle at calc(100% - 10px) 10px, #4b6e56 0 2px, #19291e 2.5px 4px, transparent 4.5px),
+        radial-gradient(circle at 10px calc(100% - 10px), #4b6e56 0 2px, #19291e 2.5px 4px, transparent 4.5px),
+        radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #4b6e56 0 2px, #19291e 2.5px 4px, transparent 4.5px),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          rgba(0, 0, 0, 0.06) 1px,
+          rgba(0, 0, 0, 0.06) 3px
+        ),
+        linear-gradient(155deg, #19281e 0%, #101913 50%, #0b120d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(121, 242, 152, 0.16),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.75),
+        0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 22px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #79f298;
+      font-size: 16px;
+      text-shadow: 0 0 8px rgba(121, 242, 152, 0.35);
+    }
+    .brand small {
+      display: block;
+      color: #8ba892;
+      font-size: 11px;
+      font-weight: normal;
+      text-shadow: none;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #447353;
+      background: linear-gradient(180deg, #1d3124 0%, #122017 100%);
+      color: #d7e8d5;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 2px 4px rgba(0, 0, 0, 0.45);
+      transition: 0.15s;
+    }
+    button:hover {
+      background: linear-gradient(180deg, #274231 0%, #182b1f 100%);
+      border-color: #79f298;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button.primary {
+      background: linear-gradient(180deg, #277343 0%, #1a4d2c 100%);
+      border-color: #79f298;
+      color: #ffffff;
+      font-weight: bold;
+      padding: 9px 15px;
+      font-size: 13px;
+    }
+    button.primary:hover {
+      background: linear-gradient(180deg, #308c52 0%, #205e36 100%);
+    }
+    button.warn {
+      border-color: #d9a043;
+      color: #ffd382;
+      background: linear-gradient(180deg, #2e2412 0%, #1d170b 100%);
+      padding: 9px 15px;
+      font-size: 13px;
+    }
+    button.active-tab {
+      background: linear-gradient(180deg, #316142 0%, #1f402b 100%);
+      border-color: #79f298;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      color: #79f298;
+      text-shadow: 0 0 10px rgba(121, 242, 152, 0.22);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      border: 1px solid #447353;
+      border-radius: 4px;
+      color: #ffd382;
+      background: linear-gradient(180deg, #232d1f 0%, #161d14 100%);
+    }
+    .badge.tech {
+      color: #8ee8ff;
+      border-color: #3b6d80;
+    }
+
+    .dossier-quote {
+      background: #080d0a;
+      border-left: 3px solid #ffd382;
+      border-top: 1px solid #263f2e;
+      border-right: 1px solid #263f2e;
+      border-bottom: 1px solid #263f2e;
+      padding: 16px 18px;
+      border-radius: 4px;
+      font-size: 15px;
+      line-height: 1.75;
+      margin: 14px 0;
+      color: #e6f2e4;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .family-alert {
+      background: linear-gradient(90deg, rgba(217, 160, 67, 0.14) 0%, rgba(16, 25, 19, 0.6) 100%);
+      border: 1px dashed #d9a043;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #ffe3ad;
+      margin: 14px 0;
+    }
+
+    .step-indicator {
+      font-size: 12px;
+      color: #8ba892;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .step-dot {
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid #2b4734;
+      background: #0b120e;
+    }
+    .step-dot.active {
+      border-color: #79f298;
+      color: #79f298;
+      font-weight: bold;
+      background: #14291b;
+    }
+
+    .stage-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .stage-pill {
+      flex: 1;
+      min-width: 150px;
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      border: 1px solid #2b4734;
+      background: #0b120e;
+      color: #75917d;
+    }
+    .stage-pill.done {
+      border-color: #79f298;
+      background: #122b1b;
+      color: #79f298;
+    }
+    .stage-pill.current {
+      border-color: #ffd382;
+      background: #29200e;
+      color: #ffd382;
+      font-weight: bold;
+    }
+    .stage-pill.hijack-alert {
+      border-color: #ff6b6b;
+      background: #331313;
+      color: #ffb8b8;
+      animation: pulse 1s infinite;
+    }
+
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px dashed #355740;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-box,
+    .transmission-box,
+    .inspector {
+      background-color: #060b08;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.32) 3px,
+          rgba(0, 0, 0, 0.32) 4px
+        ),
+        radial-gradient(ellipse at center, rgba(24, 58, 36, 0.28) 0%, rgba(4, 8, 5, 0.95) 100%);
+      box-shadow:
+        inset 0 2px 14px rgba(0, 0, 0, 0.9),
+        inset 0 0 1px rgba(121, 242, 152, 0.25),
+        0 1px 0 rgba(121, 242, 152, 0.12);
+    }
+
+    .timer-box {
+      font-size: 24px;
+      font-weight: bold;
+      padding: 8px 14px;
+      border: 1px solid #3c694a;
+      border-radius: 4px;
+      color: #79f298;
+      letter-spacing: 2px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(121, 242, 152, 0.45);
+    }
+    .timer-box small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #8ba892;
+      margin-bottom: 2px;
+      text-shadow: none;
+    }
+    .timer-box.danger {
+      color: #ff6b6b;
+      border-color: #ff6b6b;
+      text-shadow: 0 0 10px rgba(255, 107, 107, 0.6);
+      animation: pulse 0.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.48; }
+    }
+
+    .radar-wrap {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 2px solid #3c694a;
+      background: radial-gradient(circle, #0f2918 0%, #050d08 100%);
+      box-shadow:
+        inset 0 0 14px rgba(0, 0, 0, 0.9),
+        0 0 12px rgba(121, 242, 152, 0.12);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .radar-sweep {
+      transform-origin: 60px 60px;
+      animation: spin 3s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hijack-banner {
+      background: linear-gradient(90deg, #3b1414 0%, #240c0c 100%);
+      border: 1px solid #ff6b6b;
+      color: #ffd1d1;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .transmission-box {
+      border: 1px solid #3c694a;
+      padding: 16px;
+      border-radius: 4px;
+      font-size: 18px;
+      line-height: 2;
+      margin: 12px 0;
+    }
+
+    .cipher-chip {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px 8px;
+      margin: 0 4px;
+      border: 1px solid #d9a043;
+      background: linear-gradient(180deg, #2e2512 0%, #1c160a 100%);
+      color: #ffd382;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+    .cipher-chip.selected {
+      outline: 2px solid #79f298;
+      background: linear-gradient(180deg, #3b2f16 0%, #241c0d 100%);
+    }
+    .cipher-letter {
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+    .cipher-letter:hover {
+      background: #d9a043;
+      color: #0b100d;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .input-card {
+      flex: 1;
+      min-width: 210px;
+      background: linear-gradient(180deg, #0d1611 0%, #09100c 100%);
+      border: 1px solid #2b4734;
+      padding: 12px;
+      border-radius: 4px;
+    }
+    .input-card label {
+      display: block;
+      font-size: 12px;
+      color: #9ab8a1;
+      margin-bottom: 6px;
+    }
+    .input-card input {
+      width: 100%;
+      padding: 9px;
+      font-family: inherit;
+      font-size: 16px;
+      text-transform: uppercase;
+      background: #050907;
+      color: #79f298;
+      border: 1px solid #3c694a;
+      border-radius: 4px;
+      letter-spacing: 2px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+    .input-card input:focus {
+      outline: none;
+      border-color: #79f298;
+    }
+    .input-card input.ok { border-color: #79f298; background: #0d2416; }
+    .input-card input.err { border-color: #ff6b6b; background: #261010; }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .feedback.ok { background: #13301d; border: 1px solid #79f298; color: #b7ffca; }
+    .feedback.err { background: #301313; border: 1px solid #ff6b6b; color: #ffc2c2; }
+    .feedback.info { background: #262011; border: 1px solid #d9a043; color: #ffe1a8; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 14px;
+      padding: 8px 10px;
+      background: rgba(5, 9, 7, 0.65);
+      border: 1px solid #263f2e;
+      border-radius: 4px;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #79f298;
+    }
+    .k-display {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffd382;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .alpha-grid {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .alpha-cell {
+      text-align: center;
+      border: 1px solid #2b4734;
+      background: linear-gradient(180deg, #101c15 0%, #09100c 100%);
+      padding: 4px 2px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .alpha-cell:hover, .alpha-cell.active {
+      border-color: #79f298;
+      background: linear-gradient(180deg, #21422c 0%, #142b1c 100%);
+    }
+    .alpha-cell .top { color: #ffd382; font-weight: bold; display: block; }
+    .alpha-cell .bot {
+      color: #79f298;
+      display: block;
+      border-top: 1px solid #22382a;
+      margin-top: 2px;
+      padding-top: 2px;
+    }
+
+    .inspector {
+      border: 1px solid #2b4734;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .formula {
+      color: #79f298;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .preview-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, #132018 0%, #0b130e 100%);
+      border: 1px dashed #447353;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 700px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+    .choice-card {
+      border: 1px solid #d9a043;
+      background: linear-gradient(160deg, #1b2217 0%, #10150e 100%);
+      padding: 16px;
+      border-radius: 6px;
+    }
+
+    .country-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+    .country-table th, .country-table td {
+      border: 1px solid #2b4734;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .country-table th {
+      background: #142419;
+      color: #79f298;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      background: linear-gradient(180deg, #0d1711 0%, #070d09 100%);
+      border: 1px solid #2b4734;
+      padding: 12px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 22px;
+      color: #79f298;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="enigma-app" class="enigma-wrap"></div>
+
+  <script>
+    (() => {
+      const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+      // ----------------------------------------------------------------------
+      // 1. MOTOR MATEMÁTICO (ARITMÉTICA MODULAR)
+      // ----------------------------------------------------------------------
+      function normalizeText(str) {
+        return str
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toUpperCase()
+          .trim();
+      }
+
+      // Cifragem: E(x) = (x + k) mod 26
+      function caesarEncrypt(text, k) {
+        const shift = ((k % 26) + 26) % 26;
+        return normalizeText(text)
+          .split("")
+          .map((ch) => {
+            const idx = ALPHABET.indexOf(ch);
+            if (idx === -1) return ch;
+            return ALPHABET[(idx + shift) % 26];
+          })
+          .join("");
+      }
+
+      // Decifragem: D(y) = (y - k) mod 26
+      function caesarDecrypt(text, k) {
+        const shift = ((k % 26) + 26) % 26;
+        return normalizeText(text)
+          .split("")
+          .map((ch) => {
+            const idx = ALPHABET.indexOf(ch);
+            if (idx === -1) return ch;
+            return ALPHABET[((idx - shift) % 26 + 26) % 26];
+          })
+          .join("");
+      }
+
+      // Gera palavra cifrada com interferência de rádio opcional ('?')
+      function buildCipherWord(target) {
+        const raw = caesarEncrypt(target.plain, target.k);
+        if (typeof target.maskIndex === "number" && raw[target.maskIndex]) {
+          return (
+            raw.slice(0, target.maskIndex) +
+            "?" +
+            raw.slice(target.maskIndex + 1)
+          );
+        }
+        return raw;
+      }
+
+      // ----------------------------------------------------------------------
+      // 2. CAMPANHA DE 9 MISSÕES (5 PAÍSES POR NÍVEL TECNOLÓGICO)
+      // ----------------------------------------------------------------------
+      const MISSIONS = [
+        // --- HUNGRIA: 3 ataques sem reprogramação (aprendizado gradual) ---
+        {
+          id: 1,
+          code: "MISSÃO 01",
+          country: "HUNGRIA (1/3)",
+          techLevel: "TECNOLOGIA BÁSICA — SEM REPROGRAMAÇÃO",
+          title: "Treinamento: Primeira Bomba Guiada",
+          timeLimit: 180,
+          knownKey: 3,
+          stages: [
+            {
+              stageLabel: "1. Interceptação Inicial",
+              briefing:
+                "A Hungria lançou uma bomba voadora guiada por rádio de tecnologia básica (sem capacidade de reprogramação no ar). Use a chave conhecida k = 3 na Mesa de Decodificação para assumir o controle e desviá-la para o mar.",
+              segments: [
+                "BOMBA INIMIGA RUMO AO PORTO DE ",
+                { plain: "LONDRES", k: 3 },
+                " COM CARGA ",
+                { plain: "LEVE", k: 3 },
+                ".",
+              ],
+            },
+          ],
+        },
+        {
+          id: 2,
+          code: "MISSÃO 02",
+          country: "HUNGRIA (2/3)",
+          techLevel: "TECNOLOGIA BÁSICA — SEM REPROGRAMAÇÃO",
+          title: "Frequência Oculta no Canal",
+          timeLimit: 165,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Interceptação Inicial",
+              briefing:
+                "Segundo ataque húngaro. Desta vez a chave k não foi informada, mas a bomba ainda não se reprograma sozinha. Deslize k na Mesa de Decodificação até formar palavras coerentes com o contexto.",
+              segments: [
+                "TRAJETORIA CONFIRMADA SOBRE O CANAL ",
+                { plain: "NORTE", k: 5 },
+                " PARA DESVIO ",
+                { plain: "SEGURO", k: 5 },
+                ".",
+              ],
+            },
+          ],
+        },
+        {
+          id: 3,
+          code: "MISSÃO 03",
+          country: "HUNGRIA (3/3)",
+          techLevel: "TECNOLOGIA BÁSICA — SEM REPROGRAMAÇÃO",
+          title: "Deslocamento Circular Avançado",
+          timeLimit: 160,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Interceptação Inicial",
+              briefing:
+                "Terceiro ataque da Hungria. Eles usaram um deslocamento alto no alfabeto — observe no Inspetor Modular como somar +26 resolve subtrações negativas. Domine esta etapa antes de enfrentar países capazes de reprogramar a bomba!",
+              segments: [
+                "REPROGRAMAR ROTA DA BOMBA PARA ZONA ",
+                { plain: "DESERTA", k: 14 },
+                " NO ",
+                { plain: "OCEANO", k: 14 },
+                ".",
+              ],
+            },
+          ],
+        },
+
+        // --- ITÁLIA: 3 ataques com 1 reprogramação didática no meio do voo ---
+        {
+          id: 4,
+          code: "MISSÃO 04",
+          country: "ITÁLIA (1/3)",
+          techLevel: "TECNOLOGIA MÉDIA — 1 REPROGRAMAÇÃO LENTA",
+          title: "Primeiro Contra-Ataque Eletrônico",
+          timeLimit: 140,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Assumir Controle",
+              briefing:
+                "Atenção: a Marinha Real Italiana possui rádio bidirecional! Decifre a primeira mensagem para desviar a bomba, mas prepare-se: eles tentarão recuperar o sinal no meio do trajeto.",
+              segments: [
+                "VETOR AEREO DA MARINHA APONTA PARA A ",
+                { plain: "PONTE", k: 4 },
+                " CENTRAL.",
+              ],
+            },
+            {
+              stageLabel: "2. Reprogramação Italiana",
+              bonusTime: 45,
+              hijackBanner:
+                "ALERTA DE RÁDIO (+45s): A engenharia italiana recuperou o sinal da bomba no ar e ALTEROU a chave k! Encontre a nova chave rapidamente!",
+              briefing:
+                "A bomba voltou a apontar para a cidade! O deslocamento anterior não funciona mais — ajuste k novamente na Mesa de Decodificação para travar a queda na baía deserta.",
+              segments: [
+                "SINAL SEQUESTRADO PELO INIMIGO — DESVIAR PARA ",
+                { plain: "BAIA", k: 9 },
+                " SUL.",
+              ],
+            },
+          ],
+        },
+        {
+          id: 5,
+          code: "MISSÃO 05",
+          country: "ITÁLIA (2/3)",
+          techLevel: "TECNOLOGIA MÉDIA — 1 REPROGRAMAÇÃO",
+          title: "Duelo de Frequências no Mediterrâneo",
+          timeLimit: 135,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Assumir Controle",
+              briefing:
+                "Segundo ataque italiano. Quebre a chave inicial para afastar o artefato da costa e fique pronto para o contra-ataque eletrônico.",
+              segments: [
+                "BOMBA VOADORA DETECTADA PROXIMO A ",
+                { plain: "COSTA", k: 8 },
+                " LESTE.",
+              ],
+            },
+            {
+              stageLabel: "2. Reprogramação Italiana",
+              bonusTime: 40,
+              hijackBanner:
+                "SINAL INTERCEPTADO (+40s): A Itália reprogramou o receptor da bomba com uma chave k mais alta!",
+              briefing:
+                "Encontre o novo deslocamento k e force a queda do artefato no lago desabitado antes do impacto.",
+              segments: [
+                "CONTROLE ALTERADO — FORCAR QUEDA NO ",
+                { plain: "LAGO", k: 16 },
+                " VAZIO.",
+              ],
+            },
+          ],
+        },
+        {
+          id: 6,
+          code: "MISSÃO 06",
+          country: "ITÁLIA (3/3)",
+          techLevel: "TECNOLOGIA MÉDIA — 1 REPROGRAMAÇÃO",
+          title: "Defesa do Complexo Industrial",
+          timeLimit: 135,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Assumir Controle",
+              briefing:
+                "Última ofensiva da frota italiana. A bomba mira uma fábrica aliada — decifre a transmissão inicial para iniciar o desvio.",
+              segments: [
+                "ARTEFATO EM ROTA DE COLISAO COM ",
+                { plain: "FABRICA", k: 11 },
+                " ALIADA.",
+              ],
+            },
+            {
+              stageLabel: "2. Reprogramação Italiana",
+              bonusTime: 35,
+              hijackBanner:
+                "CONTRA-ATAQUE ITALIANO (+35s): Nova chave k aplicada com duas palavras cifradas!",
+              briefing:
+                "Descubra a nova chave k para confirmar as coordenadas definitivas em campo aberto.",
+              segments: [
+                "TRAVAR COORDENADAS DE ",
+                { plain: "IMPACTO", k: 21 },
+                " EM CAMPO ",
+                { plain: "ABERTO", k: 21 },
+                ".",
+              ],
+            },
+          ],
+        },
+
+        // --- UNIÃO SOVIÉTICA: 1 ataque com reprogramação rápida ---
+        {
+          id: 7,
+          code: "MISSÃO 07",
+          country: "UNIÃO SOVIÉTICA",
+          techLevel: "TECNOLOGIA ALTA — REPROGRAMAÇÃO RELÂMPAGO",
+          title: "Interceptação no Ártico",
+          timeLimit: 125,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Assumir Controle",
+              briefing:
+                "Um protótipo soviético de alta velocidade entrou no radar. A inteligência deles reage muito mais rápido que a italiana — aja sem hesitar.",
+              segments: [
+                "PROTOTIPO SOVIETICO AVANCA CONTRA O ",
+                { plain: "RADAR", k: 6 },
+                " DO NORTE.",
+              ],
+            },
+            {
+              stageLabel: "2. Contra-Medida Soviética",
+              bonusTime: 25,
+              hijackBanner:
+                "SEQUESTRO RELÂMPAGO (+25s): A União Soviética alterou a chave k em segundos!",
+              briefing:
+                "Pouco tempo restante! Quebre a nova cifra soviética e abata o artefato sobre a montanha gelada.",
+              segments: [
+                "RETOMAR CONTROLE E ABATER SOBRE ",
+                { plain: "MONTANHA", k: 19 },
+                " GELADA.",
+              ],
+            },
+          ],
+        },
+
+        // --- ALEMANHA: 1 ataque com reprogramação + interferência (?) ---
+        {
+          id: 8,
+          code: "MISSÃO 08",
+          country: "ALEMANHA",
+          techLevel: "TECNOLOGIA MUITO ALTA — REPROGRAMAÇÃO + RUÍDO (?)",
+          title: "Guerra Eletrônica e Interferência",
+          timeLimit: 135,
+          knownKey: null,
+          stages: [
+            {
+              stageLabel: "1. Sinal com Interferência",
+              briefing:
+                "A divisão de foguetes alemã emite ruído eletromagnético que corrompe letras (marcadas com '?'). Use as letras íntegras para achar k e deduza a palavra pelo contexto.",
+              segments: [
+                "BOMBA GUIADA ALEMA EM DIRECAO AO ",
+                { plain: "PORTO", k: 10, maskIndex: 2 },
+                " MILITAR.",
+              ],
+            },
+            {
+              stageLabel: "2. Reprogramação + Ruído",
+              bonusTime: 30,
+              hijackBanner:
+                "ALERTA ALEMÃO (+30s): Chave k rotacionada e nova interferência de rádio ativa!",
+              briefing:
+                "O transmissor alemão trocou a chave k e bloqueou outro caractere. Descubra o novo k e jogue o foguete no deserto!",
+              segments: [
+                "DESVIAR FOGUETE PARA ",
+                { plain: "DESERTO", k: 17, maskIndex: 3 },
+                " SEM CIVIS.",
+              ],
+            },
+          ],
+        },
+
+        // --- JAPÃO: Chefe Final com Dilema Moral + 2 Reprogramações Seguidas ---
+        {
+          id: 9,
+          code: "MISSÃO 09",
+          country: "JAPÃO (CHEFE FINAL)",
+          techLevel: "TECNOLOGIA MÁXIMA — DUPLA REPROGRAMAÇÃO",
+          title: "O Dilema Final do Pacífico",
+          timeLimit: 120,
+          knownKey: null,
+          isDilemma: true,
+          briefing:
+            "ALERTA MÁXIMO: A Frota Imperial Japonesa lançou duas bombas de tecnologia de ponta simultaneamente — uma contra o Radar Costeiro Aliado e outra rumo a Coventry, onde vive sua família. Você só consegue assumir o controle de uma delas, e os engenheiros japoneses reprogramarão a bomba DUAS VEZES no ar!",
+          branches: {
+            militar: {
+              label: "CANAL A — Proteger Estação de Radar Aliada",
+              desc: "Assumir o controle da bomba que mira o radar costeiro estratégico.",
+              outcome:
+                "Você venceu o duelo eletrônico contra o Japão e salvou a estação de radar aliada, garantindo a defesa aérea do país. Sua família em Coventry sobreviveu por pouco após evacuação de emergência.",
+              stages: [
+                {
+                  stageLabel: "1. Interceptação Inicial",
+                  briefing:
+                    "Assuma o controle inicial da bomba japonesa antes que ela mergulhe sobre a estação de radar.",
+                  segments: [
+                    "BOMBA JAPONESA DE LONGO ALCANCE MIRA ",
+                    { plain: "ESTACAO", k: 7 },
+                    " DE RADAR.",
+                  ],
+                },
+                {
+                  stageLabel: "2. 1º Sequestro Japonês",
+                  bonusTime: 25,
+                  hijackBanner:
+                    "1º CONTRA-ATAQUE JAPONÊS (+25s): A Frota Imperial alterou a chave k!",
+                  briefing:
+                    "Eles recuperaram o controle! Quebre a segunda chave k para desviar a rota para o recife isolado.",
+                  segments: [
+                    "JAPAO SEQUESTROU O SINAL! REDIRECIONAR PARA ",
+                    { plain: "RECIFE", k: 15 },
+                    " ISOLADO.",
+                  ],
+                },
+                {
+                  stageLabel: "3. 2º Sequestro Japonês",
+                  bonusTime: 25,
+                  hijackBanner:
+                    "2º CONTRA-ATAQUE JAPONÊS (+25s): Última tentativa inimiga de retomar a bomba!",
+                  briefing:
+                    "Última rotação de chave! Decifre imediatamente para travar a detonação no abismo marinho!",
+                  segments: [
+                    "ULTIMO BLOQUEIO JAPONES! TRAVAR QUEDA NO ",
+                    { plain: "ABISMO", k: 22 },
+                    " MARINHO.",
+                  ],
+                },
+              ],
+            },
+            familia: {
+              label: "CANAL B — Salvar Cidade da Família (Coventry)",
+              desc: "Assumir o controle da bomba que ameaça o bairro onde sua família vive.",
+              outcome:
+                "Você superou todas as reprogramações japonesas e lançou a bomba no pântano distante, salvando sua família em Coventry. Em contrapartida, o comando aliado perdeu o radar costeiro naquela noite.",
+              stages: [
+                {
+                  stageLabel: "1. Interceptação Inicial",
+                  briefing:
+                    "Assuma o controle inicial da bomba japonesa que avança sobre o bairro residencial de Coventry.",
+                  segments: [
+                    "BOMBA JAPONESA AVANCA SOBRE O BAIRRO DE ",
+                    { plain: "COVENTRY", k: 7 },
+                    " NORTE.",
+                  ],
+                },
+                {
+                  stageLabel: "2. 1º Sequestro Japonês",
+                  bonusTime: 25,
+                  hijackBanner:
+                    "1º CONTRA-ATAQUE JAPONÊS (+25s): A Frota Imperial alterou a chave k!",
+                  briefing:
+                    "O inimigo retomou a direção! Quebre a segunda chave k para desviar a bomba para o vale desabitado.",
+                  segments: [
+                    "JAPAO REPROGRAMOU A ROTA! JOGAR BOMBA NO ",
+                    { plain: "VALE", k: 15 },
+                    " DESABITADO.",
+                  ],
+                },
+                {
+                  stageLabel: "3. 2º Sequestro Japonês",
+                  bonusTime: 25,
+                  hijackBanner:
+                    "2º CONTRA-ATAQUE JAPONÊS (+25s): Última tentativa inimiga de retomar a bomba!",
+                  briefing:
+                    "Última rotação de chave! Decifre imediatamente para detonar o artefato no pântano distante!",
+                  segments: [
+                    "ULTIMO BLOQUEIO JAPONES! DETONAR NO ",
+                    { plain: "PANTANO", k: 22 },
+                    " DISTANTE.",
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      ];
+
+      // ----------------------------------------------------------------------
+      // 3. ÁUDIO (EFEITOS PROCEDURAIS + MÚSICA COM FALLBACK SINTETIZADO)
+      // ----------------------------------------------------------------------
+      let audioCtx = null;
+      let muted = false;
+
+      function getCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function beep(freq = 600, duration = 0.08, type = "square", volume = 0.04) {
+        if (muted) return;
+        try {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.value = volume;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // ---------- GERENCIADOR DE MÚSICA ----------
+      // Coloque seus MP3 na pasta "audio" ao lado deste HTML.
+      // Se os arquivos não existirem, o jogo usa versões sintetizadas.
+      const MUSIC_FILES = {
+        tension: { src: "audio/tension.mp3", loop: true,  vol: 0.35 }, // Tensions Run High
+        victory: { src: "audio/victory.mp3", loop: false, vol: 0.7 },  // Victory Sound
+        defeat:  { src: "audio/defeat.mp3",  loop: false, vol: 0.7 },  // Som de derrota
+      };
+
+      function tone(dest, freq, start, dur, type, vol, endFreq) {
+        const ctx = audioCtx;
+        const t = ctx.currentTime + start;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g).connect(dest);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      }
+
+      const SYNTH = {
+        // Tensão: drone grave + batimento cardíaco + notas sombrias
+        tension(master) {
+          const ctx = audioCtx;
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 220;
+          lp.connect(master);
+
+          const drones = [55, 55.7, 82.4].map((f) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sawtooth";
+            o.frequency.value = f;
+            g.gain.value = 0.05;
+            o.connect(g).connect(lp);
+            o.start();
+            return o;
+          });
+
+          const notes = [220, 207.7, 196, 207.7, 164.8, 174.6];
+          let n = 0;
+          const heart = setInterval(() => {
+            tone(master, 62, 0, 0.18, "sine", 0.5, 40);
+            tone(master, 58, 0.22, 0.2, "sine", 0.35, 38);
+          }, 1000);
+          const melody = setInterval(() => {
+            tone(master, notes[n++ % notes.length], 0, 2.4, "triangle", 0.06);
+          }, 2400);
+
+          return () => {
+            clearInterval(heart);
+            clearInterval(melody);
+            drones.forEach((o) => { try { o.stop(); } catch (_) {} });
+          };
+        },
+        // Vitória: arpejo maior brilhante
+        victory(master) {
+          [523.3, 659.3, 784, 1046.5].forEach((f, i) =>
+            tone(master, f, i * 0.12, 0.35, "triangle", 0.25)
+          );
+          [523.3, 659.3, 784, 1046.5].forEach((f) =>
+            tone(master, f, 0.55, 0.9, "triangle", 0.15)
+          );
+          return () => {};
+        },
+        // Derrota: notas descendentes, dissonância e estrondo grave
+        defeat(master) {
+          [329.6, 311.1, 261.6, 220, 164.8].forEach((f, i) =>
+            tone(master, f, i * 0.4, 0.9, "sawtooth", 0.12, f * 0.9)
+          );
+          tone(master, 110, 0, 3, "sawtooth", 0.2, 30);
+          tone(master, 116.5, 0, 3, "sawtooth", 0.15, 32);
+          return () => {};
+        },
+      };
+
+      const Music = {
+        token: 0,
+        audioEl: null,
+        synthStop: null,
+        master: null,
+
+        stop() {
+          this.token++;
+          if (this.audioEl) {
+            this.audioEl.pause();
+            this.audioEl = null;
+          }
+          if (this.synthStop) {
+            this.synthStop();
+            this.synthStop = null;
+          }
+          if (this.master) {
+            try { this.master.disconnect(); } catch (_) {}
+            this.master = null;
+          }
+        },
+
+        play(name) {
+          this.stop();
+          if (muted) return;
+          const my = this.token;
+          const cfg = MUSIC_FILES[name];
+          const el = new Audio(cfg.src);
+          el.loop = cfg.loop;
+          el.volume = cfg.vol;
+          this.audioEl = el;
+
+          const fallback = () => {
+            if (my !== this.token || this.synthStop) return;
+            this.audioEl = null;
+            const ctx = getCtx();
+            if (!ctx) return;
+            this.master = ctx.createGain();
+            this.master.gain.value = name === "tension" ? 0.6 : 0.8;
+            this.master.connect(ctx.destination);
+            this.synthStop = SYNTH[name](this.master);
+          };
+
+          el.addEventListener("error", fallback);
+          const p = el.play();
+          if (p && p.catch) p.catch(fallback);
+        },
+      };
+
+      // ----------------------------------------------------------------------
+      // 4. ESTADO GLOBAL DO JOGO
+      // ----------------------------------------------------------------------
+      const state = {
+        screen: "intro1", // 'intro1' | 'intro2' | 'dilemma' | 'play' | 'gameover' | 'report'
+        missionIndex: 0,
+        stageIndex: 0,
+        branchKey: null,
+        currentK: 3,
+        inspectedLetter: "O",
+        selectedWordIndex: 0,
+        timeLeft: 0,
+        maxStageTime: 180,
+        timerId: null,
+        totalTimeSpent: 0,
+        reprogrammingsDefeated: 0,
+        hintsUsed: 0,
+        wrongAttempts: 0,
+        completedMissions: [],
+        feedbackMsg: "",
+        feedbackType: "",
+      };
+
+      function getActiveMission() {
+        return MISSIONS[state.missionIndex];
+      }
+
+      function getMissionStages() {
+        const mission = getActiveMission();
+        if (mission.isDilemma && state.branchKey) {
+          return mission.branches[state.branchKey].stages;
+        }
+        return mission.stages || [];
+      }
+
+      function getActiveStage() {
+        const stages = getMissionStages();
+        return stages[state.stageIndex] || stages[0];
+      }
+
+      function getActiveTargets() {
+        const stage = getActiveStage();
+        if (!stage) return [];
+        return stage.segments
+          .filter((s) => typeof s === "object")
+          .map((t, i) => ({
+            ...t,
+            index: i,
+            cipher: buildCipherWord(t),
+          }));
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerId = setInterval(() => {
+          state.timeLeft--;
+          state.totalTimeSpent++;
+          updateTimerAndRadarUI();
+
+          if (state.timeLeft <= 20 && state.timeLeft > 0) {
+            beep(880, 0.05, "sine", 0.03);
+          }
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            beep(180, 0.4, "sawtooth", 0.06);
+            Music.play("defeat");
+            state.screen = "gameover";
+            render();
+          }
+        }, 1000);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, sec);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      // ----------------------------------------------------------------------
+      // 5. NAVEGAÇÃO ENTRE TELAS, MISSÕES E ESTÁGIOS
+      // ----------------------------------------------------------------------
+      function goToScreen(screenName) {
+        stopTimer();
+        Music.stop();
+        state.screen = screenName;
+        render();
+      }
+
+      function loadMission(index) {
+        stopTimer();
+        Music.stop();
+        state.missionIndex = index;
+        state.stageIndex = 0;
+        state.branchKey = null;
+        state.selectedWordIndex = 0;
+        state.feedbackMsg = "";
+        state.feedbackType = "";
+
+        const mission = getActiveMission();
+        state.currentK = mission.knownKey !== null ? mission.knownKey : 1;
+
+        if (mission.isDilemma) {
+          state.screen = "dilemma";
+          render();
+          return;
+        }
+
+        const targets = getActiveTargets();
+        if (targets.length) {
+          const firstValid = targets[0].cipher.replace(/\?/g, "")[0] || "A";
+          state.inspectedLetter = firstValid;
+        }
+
+        state.timeLeft = mission.timeLimit;
+        state.maxStageTime = mission.timeLimit;
+        state.screen = "play";
+        render();
+        startTimer();
+        Music.play("tension");
+      }
+
+      function chooseBranch(key) {
+        beep(520, 0.1);
+        const mission = getActiveMission();
+        state.branchKey = key;
+        state.stageIndex = 0;
+        state.selectedWordIndex = 0;
+        state.currentK = 1;
+        state.feedbackMsg = "";
+        state.feedbackType = "";
+
+        const targets = getActiveTargets();
+        if (targets.length) {
+          state.inspectedLetter = targets[0].cipher[0] || "A";
+        }
+
+        state.timeLeft = mission.timeLimit;
+        state.maxStageTime = mission.timeLimit;
+        state.screen = "play";
+        render();
+        startTimer();
+        Music.play("tension");
+      }
+
+      function triggerReprogrammingStage(nextStageIdx) {
+        state.stageIndex = nextStageIdx;
+        state.selectedWordIndex = 0;
+        state.currentK = 1;
+        state.reprogrammingsDefeated++;
+        state.feedbackMsg = "";
+        state.feedbackType = "";
+
+        const nextStage = getActiveStage();
+        const bonus = nextStage.bonusTime || 30;
+        state.timeLeft += bonus;
+        state.maxStageTime = Math.max(state.timeLeft, 60);
+
+        const targets = getActiveTargets();
+        if (targets.length) {
+          const firstValid = targets[0].cipher.replace(/\?/g, "")[0] || "A";
+          state.inspectedLetter = firstValid;
+        }
+
+        beep(320, 0.12, "sawtooth", 0.06);
+        setTimeout(() => beep(240, 0.16, "sawtooth", 0.06), 140);
+
+        render();
+      }
+
+      function updateTimerAndRadarUI() {
+        const timerEl = document.getElementById("timer-value");
+        const timerBox = document.getElementById("timer-box");
+        const blip = document.getElementById("radar-blip");
+        const blipPing = document.getElementById("radar-ping");
+
+        if (timerEl) timerEl.textContent = formatTime(state.timeLeft);
+        if (timerBox) timerBox.classList.toggle("danger", state.timeLeft <= 20);
+
+        if (blip) {
+          const ratio = Math.max(
+            0,
+            Math.min(1, state.timeLeft / Math.max(1, state.maxStageTime))
+          );
+          const dist = ratio * 46;
+          const angle = -Math.PI / 4 + state.stageIndex * 0.9;
+          const x = (60 + dist * Math.cos(angle)).toFixed(1);
+          const y = (60 + dist * Math.sin(angle)).toFixed(1);
+          blip.setAttribute("cx", x);
+          blip.setAttribute("cy", y);
+          if (blipPing) {
+            blipPing.setAttribute("cx", x);
+            blipPing.setAttribute("cy", y);
+          }
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // 6. AÇÕES DO JOGADOR
+      // ----------------------------------------------------------------------
+      function setK(newK) {
+        state.currentK = ((newK % 26) + 26) % 26;
+        beep(420 + state.currentK * 15, 0.03, "sine", 0.02);
+        updateDecoderPanel();
+      }
+
+      function inspectLetter(ch) {
+        if (ALPHABET.includes(ch)) {
+          state.inspectedLetter = ch;
+          beep(660, 0.04, "sine", 0.025);
+          updateDecoderPanel();
+        }
+      }
+
+      function useHint() {
+        const targets = getActiveTargets();
+        const target = targets[state.selectedWordIndex] || targets[0];
+        if (!target) return;
+
+        state.hintsUsed++;
+        state.timeLeft = Math.max(5, state.timeLeft - 15);
+        state.currentK = target.k;
+        state.feedbackMsg = `DICA (-15s): A chave atual da palavra [${target.cipher}] é k = ${target.k}. A Mesa de Decodificação foi ajustada!`;
+        state.feedbackType = "info";
+        beep(500, 0.12, "triangle", 0.05);
+        updateTimerAndRadarUI();
+        updateDecoderPanel();
+        renderFeedback();
+      }
+
+      function submitAnswers() {
+        const targets = getActiveTargets();
+        let allCorrect = true;
+
+        targets.forEach((t) => {
+          const input = document.getElementById(`ans-${t.index}`);
+          if (!input) return;
+          const val = normalizeText(input.value);
+          if (val === t.plain) {
+            input.classList.remove("err");
+            input.classList.add("ok");
+          } else {
+            input.classList.remove("ok");
+            input.classList.add("err");
+            allCorrect = false;
+          }
+        });
+
+        if (allCorrect) {
+          const stages = getMissionStages();
+          const hasNextStage = state.stageIndex < stages.length - 1;
+
+          if (hasNextStage) {
+            beep(660, 0.08, "triangle", 0.05);
+            state.feedbackMsg =
+              "DESVIO INICIADO... AGUARDE! SINAL INTERCEPTADO PELO INIMIGO!";
+            state.feedbackType = "info";
+            renderFeedback();
+
+            setTimeout(() => {
+              triggerReprogrammingStage(state.stageIndex + 1);
+            }, 950);
+            return;
+          }
+
+          stopTimer();
+          Music.play("victory");
+          beep(523, 0.09, "triangle", 0.06);
+          setTimeout(() => beep(659, 0.09, "triangle", 0.06), 100);
+          setTimeout(() => beep(784, 0.16, "triangle", 0.06), 200);
+
+          const mission = getActiveMission();
+          if (!state.completedMissions.includes(mission.id)) {
+            state.completedMissions.push(mission.id);
+          }
+
+          state.feedbackMsg =
+            "BOMBA NEUTRALIZADA EM ZONA SEGURA! Carregando próxima missão...";
+          state.feedbackType = "ok";
+          renderFeedback();
+
+          // Se o seu victory.mp3 for longo, aumente este tempo (em milissegundos)
+          setTimeout(() => {
+            if (state.missionIndex < MISSIONS.length - 1) {
+              loadMission(state.missionIndex + 1);
+            } else {
+              state.screen = "report";
+              render();
+            }
+          }, 1300);
+        } else {
+          state.wrongAttempts++;
+          beep(220, 0.18, "sawtooth", 0.05);
+          state.feedbackMsg =
+            "Erro na decodificação! Verifique os campos em vermelho e ajuste o deslocamento k na Mesa de Decodificação.";
+          state.feedbackType = "err";
+          renderFeedback();
+        }
+      }
+
+      function renderFeedback() {
+        const box = document.getElementById("feedback-slot");
+        if (!box) return;
+        if (!state.feedbackMsg) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = `<div class="feedback ${state.feedbackType}">${state.feedbackMsg}</div>`;
+      }
+
+      function updateDecoderPanel() {
+        const kVal = document.getElementById("k-display");
+        const slider = document.getElementById("k-slider");
+        const grid = document.getElementById("alpha-grid");
+        const inspector = document.getElementById("modular-inspector");
+        const preview = document.getElementById("word-preview");
+
+        if (kVal) kVal.textContent = `k = ${state.currentK}`;
+        if (slider) slider.value = state.currentK;
+
+        if (grid) {
+          grid.innerHTML = ALPHABET.split("")
+            .map((ch) => {
+              const dec = caesarDecrypt(ch, state.currentK);
+              const active = ch === state.inspectedLetter ? "active" : "";
+              return `
+                <div class="alpha-cell ${active}" data-letter="${ch}" title="Clique para ver o cálculo de ${ch}">
+                  <span class="top">${ch}</span>
+                  <span class="bot">${dec}</span>
+                </div>
+              `;
+            })
+            .join("");
+
+          grid.querySelectorAll(".alpha-cell").forEach((cell) => {
+            cell.addEventListener("click", () => inspectLetter(cell.dataset.letter));
+          });
+        }
+
+        if (inspector) {
+          const y = ALPHABET.indexOf(state.inspectedLetter);
+          const diff = y - state.currentK;
+          const mod = ((diff % 26) + 26) % 26;
+          const plainChar = ALPHABET[mod];
+          const negStep =
+            diff < 0
+              ? `<br>Como ${diff} é negativo, somamos 26: <strong>${diff} + 26 = ${mod}</strong>`
+              : "";
+
+          inspector.innerHTML = `
+            <div class="formula">D(y) = (y - k) mod 26</div>
+            <div>
+              Letra cifrada selecionada: <strong>${state.inspectedLetter}</strong> (índice y = ${y})<br>
+              Deslocamento atual: <strong>k = ${state.currentK}</strong><br>
+              Cálculo: (${y} - ${state.currentK}) = <strong>${diff}</strong>${negStep}<br>
+              Resultado final: índice <strong>${mod}</strong> &rarr; Letra original <strong style="color:#79f298;font-size:16px;">${plainChar}</strong>
+            </div>
+          `;
+        }
+
+        if (preview) {
+          const targets = getActiveTargets();
+          const sel = targets[state.selectedWordIndex] || targets[0];
+          if (sel) {
+            const tested = caesarDecrypt(sel.cipher, state.currentK);
+            preview.innerHTML = `
+              <div>Teste rápido na palavra selecionada (<strong>#${sel.index + 1}</strong>):</div>
+              <div style="margin-top:4px;font-size:16px;">
+                <span style="color:#ffd382;">${sel.cipher}</span>
+                &nbsp;&rarr;&nbsp;
+                <span style="color:#79f298;font-weight:bold;">${tested}</span>
+              </div>
+            `;
+          }
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // 7. RENDERIZAÇÃO DAS TELAS
+      // ----------------------------------------------------------------------
+      function renderTopBar() {
+        const isIntro = state.screen === "intro1" || state.screen === "intro2";
+        return `
+          <div class="topbar">
+            <div class="brand">
+              OPERAÇÃO ENIGMA // DEFESA AÉREA 1941
+              <small>Serious Game — Criptografia, Aritmética Modular &amp; Rotação de Chaves</small>
+            </div>
+            <div class="top-controls">
+              <button id="btn-briefing" class="${isIntro ? "active-tab" : ""}">Briefing</button>
+              <span style="font-size:11px;color:#8ba892;margin-left:4px;">Missões:</span>
+              ${MISSIONS.map(
+                (m, idx) =>
+                  `<button class="${
+                    (state.screen === "play" || state.screen === "dilemma") &&
+                    state.missionIndex === idx
+                      ? "active-tab"
+                      : ""
+                  }" data-jump="${idx}" title="${m.country}">M${m.id}</button>`
+              ).join("")}
+              <button id="btn-mute">${muted ? "Som: OFF" : "Som: ON"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRadarSVG() {
+        const blipColor = state.stageIndex > 0 ? "#ff9f43" : "#ff6b6b";
+        return `
+          <div class="radar-wrap" title="Radar de Aproximação da Bomba Guiada">
+            <svg viewBox="0 0 120 120" width="86" height="86">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#224a30" stroke-width="1"/>
+              <circle cx="60" cy="60" r="34" fill="none" stroke="#1e3d28" stroke-width="1"/>
+              <circle cx="60" cy="60" r="16" fill="none" stroke="#1e3d28" stroke-width="1"/>
+              <line x1="60" y1="6" x2="60" y2="114" stroke="#1a3523" stroke-width="1"/>
+              <line x1="6" y1="60" x2="114" y2="60" stroke="#1a3523" stroke-width="1"/>
+              <path class="radar-sweep" d="M60,60 L60,8 A52,52 0 0,1 98,24 Z" fill="rgba(121,242,152,0.18)"/>
+              <circle cx="60" cy="60" r="3" fill="#79f298"/>
+              <circle id="radar-ping" cx="92" cy="28" r="7" fill="rgba(255,107,107,0.3)"/>
+              <circle id="radar-blip" cx="92" cy="28" r="3.5" fill="${blipColor}"/>
+            </svg>
+          </div>
+        `;
+      }
+
+      // PÁGINA 1: CONTEXTO HISTÓRICO E MOTIVAÇÃO DA FAMÍLIA
+      function renderIntro1() {
+        return `
+          <div class="panel">
+            <div class="step-indicator">
+              <span class="step-dot active">1. CONTEXTO E RECRUTAMENTO</span>
+              <span>&rarr;</span>
+              <span class="step-dot">2. BRIEFING OPERACIONAL</span>
+            </div>
+
+            <div class="badge-row">
+              <span class="badge">ARQUIVO CONFIDENCIAL // 1941</span>
+              <span class="badge tech">CONVOCAÇÃO URGENTE</span>
+            </div>
+
+            <h1>Você foi recrutado para o comando de defesa.</h1>
+
+            <div class="dossier-quote">
+              Inspirado nos desafios reais da Segunda Guerra Mundial, sua missão é interceptar,
+              decifrar mensagens inimigas e reprogramar os mísseis antes que o ataque atinja o
+              centro do radar. Além do dever militar, sua própria família vive na zona de alcance
+              dos bombardeios.
+            </div>
+
+            <div class="family-alert">
+              <strong>ALERTA PESSOAL — COVENTRY:</strong> Enquanto você atua na sala de rádio e
+              criptoanálise, sua família permanece em área civil sob ameaça aérea constante. Cada
+              segundo ganho na decodificação pode significar a diferença entre desviar um ataque
+              para o mar ou perder o que mais importa.
+            </div>
+
+            <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+              <button class="primary" id="btn-to-intro2">CONTINUAR PARA O BRIEFING OPERACIONAL &rarr;</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // PÁGINA 2: O QUE O JOGADOR FAZ NA PRÁTICA (MECÂNICAS E PAÍSES)
+      function renderIntro2() {
+        return `
+          <div class="panel">
+            <div class="step-indicator">
+              <span class="step-dot">1. CONTEXTO E RECRUTAMENTO</span>
+              <span>&rarr;</span>
+              <span class="step-dot active">2. BRIEFING OPERACIONAL</span>
+            </div>
+
+            <div class="badge-row">
+              <span class="badge">MANUAL DE DEFESA ELETRÔNICA</span>
+              <span class="badge tech">CIFRA DE CÉSAR &amp; ROTAÇÃO DE CHAVES</span>
+            </div>
+
+            <h1>Sua função na mesa de decodificação</h1>
+
+            <p style="font-size:15px;line-height:1.65;">
+              Você foi recrutado para a unidade de defesa eletrônica. Ao quebrar a
+              <strong>Cifra de César</strong> de uma bomba voadora inimiga, você assume seu rádio
+              e a redireciona para uma zona segura. Porém, países com maior tecnologia detectam
+              a invasão, <strong>reprogramam a bomba no ar e trocam a chave k</strong>!
+            </p>
+
+            <table class="country-table">
+              <thead>
+                <tr>
+                  <th>País Atacante</th>
+                  <th>Missões</th>
+                  <th>Capacidade Tecnológica / Mecânica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Hungria</strong></td>
+                  <td>Missões 1 a 3</td>
+                  <td>Básica — Não reprograma a bomba (ideal para dominar a Cifra de César).</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Itália</strong></td>
+                  <td>Missões 4 a 6</td>
+                  <td>Média — 1 reprogramação no meio do voo (exige quebrar uma 2ª chave k).</td>
+                </tr>
+                <tr>
+                  <td><strong>3. União Soviética</strong></td>
+                  <td>Missão 7</td>
+                  <td>Alta — Reprogramação relâmpago com chave elevada e pouco tempo.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Alemanha</strong></td>
+                  <td>Missão 8</td>
+                  <td>Muito Alta — Reprogramação + interferência de rádio ('?') nas palavras.</td>
+                </tr>
+                <tr>
+                  <td><strong>5. Japão</strong></td>
+                  <td>Missão 9 (Final)</td>
+                  <td>Máxima — Dilema moral + 2 reprogramações consecutivas no mesmo voo!</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p>
+              <strong>Base Matemática:</strong>
+              <span class="formula">Cifragem: E(x) = (x + k) mod 26 &nbsp;|&nbsp; Decifragem: D(y) = (y - k) mod 26</span>
+            </p>
+
+            <div style="margin-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <button id="btn-back-intro1">&larr; VOLTAR AO CONTEXTO</button>
+              <button class="primary" id="btn-start">INICIAR CAMPANHA (MISSÃO 01 — HUNGRIA)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDilemma() {
+        const mission = getActiveMission();
+        return `
+          <div class="panel">
+            <div class="badge-row">
+              <span class="badge">${mission.code} — ${mission.country}</span>
+              <span class="badge tech">${mission.techLevel}</span>
+            </div>
+            <h2>${mission.title}</h2>
+            <p>${mission.briefing}</p>
+            <div class="choice-grid">
+              <div class="choice-card">
+                <h3>${mission.branches.militar.label}</h3>
+                <p>${mission.branches.militar.desc}</p>
+                <button class="primary" data-branch="militar">INTERCEPTAR CANAL A</button>
+              </div>
+              <div class="choice-card">
+                <h3>${mission.branches.familia.label}</h3>
+                <p>${mission.branches.familia.desc}</p>
+                <button class="warn" data-branch="familia">INTERCEPTAR CANAL B</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPlay() {
+        const mission = getActiveMission();
+        const stages = getMissionStages();
+        const stage = getActiveStage();
+        const targets = getActiveTargets();
+
+        const stageTrackHtml = stages
+          .map((st, idx) => {
+            let cls = "stage-pill";
+            let statusTxt = "Aguardando";
+            if (idx < state.stageIndex) {
+              cls += " done";
+              statusTxt = "Superado";
+            } else if (idx === state.stageIndex) {
+              cls += idx > 0 ? " current hijack-alert" : " current";
+              statusTxt = idx > 0 ? "SEQUESTRADO!" : "Em curso";
+            }
+            return `<div class="${cls}">${st.stageLabel}<br><small>${statusTxt}</small></div>`;
+          })
+          .join("");
+
+        const hijackHtml = stage.hijackBanner
+          ? `<div class="hijack-banner">${stage.hijackBanner}</div>`
+          : "";
+
+        let targetCounter = 0;
+        const messageHtml = stage.segments
+          .map((seg) => {
+            if (typeof seg === "string") return seg;
+            const t = targets[targetCounter++];
+            const isSel = t.index === state.selectedWordIndex ? "selected" : "";
+            const lettersHtml = t.cipher
+              .split("")
+              .map(
+                (ch) =>
+                  `<span class="cipher-letter" data-widx="${t.index}" data-letter="${ch}">${ch}</span>`
+              )
+              .join("");
+            return `<span class="cipher-chip ${isSel}" data-widx="${t.index}">[${lettersHtml}]</span>`;
+          })
+          .join("");
+
+        const inputsHtml = targets
+          .map(
+            (t) => `
+            <div class="input-card">
+              <label for="ans-${t.index}">Palavra #${t.index + 1} (Cifrada: <strong>${t.cipher}</strong>)</label>
+              <input id="ans-${t.index}" data-widx="${t.index}" type="text" autocomplete="off" placeholder="Digite a palavra decifrada" />
+            </div>
+          `
+          )
+          .join("");
+
+        return `
+          <div class="grid-2">
+            <div class="panel">
+              <div class="phase-header">
+                <div>
+                  <div class="badge-row">
+                    <span class="badge">${mission.code} — ${mission.country}</span>
+                    <span class="badge tech">${mission.techLevel}</span>
+                  </div>
+                  <h2 style="margin-bottom:0;">${mission.title}</h2>
+                </div>
+                <div class="hud-right">
+                  ${renderRadarSVG()}
+                  <div id="timer-box" class="timer-box">
+                    <small>IMPACTO EM</small>
+                    <span id="timer-value">${formatTime(state.timeLeft)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-track">${stageTrackHtml}</div>
+
+              ${hijackHtml}
+
+              <p>${stage.briefing}</p>
+
+              <div class="transmission-box">${messageHtml}</div>
+
+              <div style="font-size:12px;color:#8ba892;">
+                Dica: Clique em qualquer palavra cifrada ou letra amarela para ver o cálculo modular ao lado.
+              </div>
+
+              <div class="input-row">${inputsHtml}</div>
+
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="primary" id="btn-submit">ENVIAR COMANDO DE DESVIO</button>
+                <button class="warn" id="btn-hint">USAR DICA (-15s)</button>
+              </div>
+
+              <div id="feedback-slot"></div>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-bottom:4px;">Mesa de Decodificação</h3>
+              <div style="font-size:12px;color:#8ba892;">Ajuste o deslocamento k (0 a 25)</div>
+
+              <div class="slider-row">
+                <button id="btn-k-minus">-1</button>
+                <input id="k-slider" type="range" min="0" max="25" value="${state.currentK}" />
+                <button id="btn-k-plus">+1</button>
+                <div id="k-display" class="k-display">k = ${state.currentK}</div>
+              </div>
+
+              <div style="font-size:11px;color:#8ba892;margin-bottom:6px;">
+                Cima = Letra Cifrada (y) | Baixo = Letra Original (D(y))
+              </div>
+              <div id="alpha-grid" class="alpha-grid"></div>
+
+              <h3 style="font-size:14px;margin-bottom:6px;">Inspetor de Aritmética Modular</h3>
+              <div id="modular-inspector" class="inspector"></div>
+
+              <div id="word-preview" class="preview-box"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGameOver() {
+        const mission = getActiveMission();
+        return `
+          <div class="panel" style="border-color:#ff6b6b;">
+            <div class="badge" style="color:#ff6b6b;border-color:#ff6b6b;">IMPACTO CONFIRMADO</div>
+            <h2 style="color:#ff6b6b;">A bomba atingiu o alvo antes do desvio!</h2>
+            <p>
+              Você chegou até a <strong>${mission.code} (${mission.country}) — ${mission.title}</strong>,
+              mas o cronômetro zerou antes da decodificação final.
+            </p>
+            <div style="margin-top:16px;display:flex;gap:10px;">
+              <button class="primary" id="btn-retry">TENTAR ESTA MISSÃO NOVAMENTE</button>
+              <button id="btn-restart">REINICIAR CAMPANHA</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderReport() {
+        const branchOutcome =
+          state.branchKey && MISSIONS[8].branches[state.branchKey]
+            ? MISSIONS[8].branches[state.branchKey].outcome
+            : "Campanha concluída com sucesso.";
+
+        return `
+          <div class="panel">
+            <div class="badge">CAMPANHA CONCLUÍDA // RELATÓRIO FINAL</div>
+            <h1>Vitória da Defesa Eletrônica!</h1>
+            <p>${branchOutcome}</p>
+
+            <div class="stats-grid">
+              <div class="stat-box">Missões Concluídas<strong>${state.completedMissions.length} / ${MISSIONS.length}</strong></div>
+              <div class="stat-box">Reprogramações Vencidas<strong>${state.reprogrammingsDefeated}</strong></div>
+              <div class="stat-box">Tempo Total<strong>${formatTime(state.totalTimeSpent)}</strong></div>
+              <div class="stat-box">Tentativas Erradas<strong>${state.wrongAttempts}</strong></div>
+              <div class="stat-box">Dicas Utilizadas<strong>${state.hintsUsed}</strong></div>
+            </div>
+
+            <div class="inspector" style="margin-top:14px;">
+              <h3 style="margin-bottom:8px;">Síntese de Criptografia — O que você aplicou</h3>
+              <p style="margin:6px 0;">
+                1. <strong>Aritmética Modular (mod 26):</strong> Nas missões iniciais da Hungria, você praticou o deslocamento circular D(y) = (y - k) mod 26, somando 26 sempre que a subtração resultava em número negativo.
+              </p>
+              <p style="margin:6px 0;">
+                2. <strong>Rotação de Chaves (Key Rotation):</strong> A partir da Itália até o Japão, cada sequestro de sinal obrigou a troca dinâmica da chave k — demonstrando na prática por que cifras estáticas são vulneráveis quando há um adversário ativo no canal.
+              </p>
+              <p style="margin:6px 0;">
+                3. <strong>Criptoanálise sob Ruído e Pressão:</strong> Contra a Alemanha e o Japão, você combinou dedução semântica (caracteres '?') com busca rápida de deslocamento em tempo real.
+              </p>
+            </div>
+
+            <div style="margin-top:18px;">
+              <button class="primary" id="btn-restart">JOGAR CAMPANHA NOVAMENTE</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ----------------------------------------------------------------------
+      // 8. MONTAGEM DO DOM E EVENTOS
+      // ----------------------------------------------------------------------
+      function render() {
+        const root = document.getElementById("enigma-app");
+        let bodyHtml = "";
+        if (state.screen === "intro1") bodyHtml = renderIntro1();
+        else if (state.screen === "intro2") bodyHtml = renderIntro2();
+        else if (state.screen === "dilemma") bodyHtml = renderDilemma();
+        else if (state.screen === "play") bodyHtml = renderPlay();
+        else if (state.screen === "gameover") bodyHtml = renderGameOver();
+        else if (state.screen === "report") bodyHtml = renderReport();
+
+        root.innerHTML = renderTopBar() + bodyHtml;
+        bindEvents();
+
+        if (state.screen === "play") {
+          updateTimerAndRadarUI();
+          updateDecoderPanel();
+          renderFeedback();
+        }
+      }
+
+      function bindEvents() {
+        const btnBriefing = document.getElementById("btn-briefing");
+        if (btnBriefing) {
+          btnBriefing.addEventListener("click", () => goToScreen("intro1"));
+        }
+
+        const btnToIntro2 = document.getElementById("btn-to-intro2");
+        if (btnToIntro2) {
+          btnToIntro2.addEventListener("click", () => {
+            beep(520, 0.06, "sine", 0.03);
+            goToScreen("intro2");
+          });
+        }
+
+        const btnBackIntro1 = document.getElementById("btn-back-intro1");
+        if (btnBackIntro1) {
+          btnBackIntro1.addEventListener("click", () => goToScreen("intro1"));
+        }
+
+        document.querySelectorAll("[data-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => loadMission(Number(btn.dataset.jump)));
+        });
+
+        const btnMute = document.getElementById("btn-mute");
+        if (btnMute) {
+          btnMute.addEventListener("click", () => {
+            muted = !muted;
+            btnMute.textContent = muted ? "Som: OFF" : "Som: ON";
+            if (muted) Music.stop();
+            else if (state.screen === "play") Music.play("tension");
+          });
+        }
+
+        const btnStart = document.getElementById("btn-start");
+        if (btnStart) btnStart.addEventListener("click", () => loadMission(0));
+
+        document.querySelectorAll("[data-branch]").forEach((btn) => {
+          btn.addEventListener("click", () => chooseBranch(btn.dataset.branch));
+        });
+
+        const btnRetry = document.getElementById("btn-retry");
+        if (btnRetry) {
+          btnRetry.addEventListener("click", () => loadMission(state.missionIndex));
+        }
+
+        const btnRestart = document.getElementById("btn-restart");
+        if (btnRestart) {
+          btnRestart.addEventListener("click", () => {
+            state.totalTimeSpent = 0;
+            state.reprogrammingsDefeated = 0;
+            state.hintsUsed = 0;
+            state.wrongAttempts = 0;
+            state.completedMissions = [];
+            goToScreen("intro1");
+          });
+        }
+
+        if (state.screen === "play") {
+          const slider = document.getElementById("k-slider");
+          const btnMinus = document.getElementById("btn-k-minus");
+          const btnPlus = document.getElementById("btn-k-plus");
+          const btnSubmit = document.getElementById("btn-submit");
+          const btnHint = document.getElementById("btn-hint");
+
+          if (slider) {
+            slider.addEventListener("input", (e) => setK(Number(e.target.value)));
+          }
+          if (btnMinus) btnMinus.addEventListener("click", () => setK(state.currentK - 1));
+          if (btnPlus) btnPlus.addEventListener("click", () => setK(state.currentK + 1));
+          if (btnSubmit) btnSubmit.addEventListener("click", submitAnswers);
+          if (btnHint) btnHint.addEventListener("click", useHint);
+
+          document.querySelectorAll(".cipher-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              state.selectedWordIndex = Number(chip.dataset.widx);
+              document
+                .querySelectorAll(".cipher-chip")
+                .forEach((c) => c.classList.remove("selected"));
+              chip.classList.add("selected");
+              updateDecoderPanel();
+            });
+          });
+
+          document.querySelectorAll(".cipher-letter").forEach((el) => {
+            el.addEventListener("click", (e) => {
+              e.stopPropagation();
+              state.selectedWordIndex = Number(el.dataset.widx);
+              document.querySelectorAll(".cipher-chip").forEach((c) => {
+                c.classList.toggle(
+                  "selected",
+                  Number(c.dataset.widx) === state.selectedWordIndex
+                );
+              });
+              inspectLetter(el.dataset.letter);
+            });
+          });
+
+          document.querySelectorAll(".input-card input").forEach((inp) => {
+            inp.addEventListener("focus", () => {
+              state.selectedWordIndex = Number(inp.dataset.widx);
+              document.querySelectorAll(".cipher-chip").forEach((c) => {
+                c.classList.toggle(
+                  "selected",
+                  Number(c.dataset.widx) === state.selectedWordIndex
+                );
+              });
+              updateDecoderPanel();
+            });
+            inp.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") submitAnswers();
+            });
+          });
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
