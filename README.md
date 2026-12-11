@@ -1,7 +1,7 @@
 # Serious-Game-Criptografia---Opera-o-Enigma
 Documento de Design de Jogo
 
-Diego Viana Pereira de Araújo
+Diego Viana Pereira de Araújo e
 Bernado Penelva de Albuquerque
 
 1. Identidade do Jogo
