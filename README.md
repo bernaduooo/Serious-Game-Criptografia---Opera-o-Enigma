@@ -85,3 +85,7 @@ sintetizados com o próprio código.
 Interface / Controles: Mouse (ajuste do deslocamento k, clique nas
 chaves/letras para inspeção e botões de comando) + Teclado alfabético
 (digitação das palavras decifradas e envio via “enter”).
+
+Feedbacks:
+Benicio (irmão de Bernardo): O jogo é pouco interativo, poderia ter um manual ou algo assim, qualquer coisa pra explicar antes o'que é pra fazer antes de começar ele, além disso poderia haver mais artes para deixar o jogo mais bonito. mas fora a isso em quesitos de mecânica é um jogo que pode ser bastante divertido para ensinar alguém sobre a criptografia só precisa parecer mais amigável. 
+
